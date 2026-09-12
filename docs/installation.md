@@ -24,30 +24,6 @@ one volume — and everything else is a comment.
 Download it, `docker compose up -d`, and read the comments when a question comes up.
 Delete the ones you have answered for yourself; nothing depends on them.
 
-## Pulling from a private registry
-
-While the repository is private, so is its container image: `docker compose pull` on
-another machine will fail with `denied` or `unauthorized` until it can identify itself.
-
-**Either publish the image.** On GitHub: *Packages* → *kehrwoche* → *Package settings* →
-*Change visibility* → *Public*. The code stays private; only the image becomes pullable.
-Nothing else has to change.
-
-**Or sign in on the machine that pulls.** Create a *classic* personal access token with
-the single scope `read:packages` (*Settings* → *Developer settings* → *Personal access
-tokens* → *Tokens (classic)*), then, on that machine:
-
-```bash
-echo 'ghp_yourtokenhere' | docker login ghcr.io -u YourGitHubName --password-stdin
-```
-
-The credentials land in `~/.docker/config.json` **of the user running the command**. That
-is the usual reason this appears not to work: on a NAS the compose stack runs as `root`,
-so the login has to happen as `root` too (`sudo -i` first, not just `sudo docker login`).
-
-After that, `docker compose pull` works and keeps working — the token does not have to be
-repeated.
-
 ## Getting it running
 
 ```bash
