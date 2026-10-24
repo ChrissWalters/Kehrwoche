@@ -9,6 +9,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Checking out the code is all this workflow does to the repository. Saying so costs
+# nothing and means a compromised dependency cannot use the token for anything else.
+permissions:
+  contents: read
+
 jobs:
   lint-and-test:
     name: Lint and test (SQLite)

@@ -53,15 +53,30 @@ def _read_catalogue(path: Path) -> dict[str, Any]:
     return content if isinstance(content, dict) else {}
 
 
-def _locale_codes(directory: Path) -> set[str]:
-    if not directory.is_dir():
-        return set()
-    return {path.stem for path in directory.glob("*.json") if path.is_file()}
+def _catalogue_files(settings: Settings) -> dict[str, list[Path]]:
+    """Every language on offer and the files it is built from, in merge order.
+
+    The one place that decides which catalogues exist. Note what it does *not* do: build
+    a path out of a language code. The paths come from reading the directories, and a
+    code is only ever a key to look up — so a request for ``../../etc/passwd`` finds
+    nothing instead of finding something.
+
+    Bundled files come first and the mounted volume second, which is the order they are
+    merged in: the volume wins, and that is the whole point of mounting it.
+    """
+    files: dict[str, list[Path]] = {}
+    for directory in (BUNDLED_LOCALES_DIR, settings.locales_extra_dir):
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            if path.is_file():
+                files.setdefault(path.stem, []).append(path)
+    return files
 
 
 def available_locales(settings: Settings) -> list[str]:
     """All language codes on offer, bundled and mounted."""
-    return sorted(_locale_codes(BUNDLED_LOCALES_DIR) | _locale_codes(settings.locales_extra_dir))
+    return sorted(_catalogue_files(settings))
 
 
 def load_catalogue(code: str, settings: Settings) -> dict[str, Any] | None:
@@ -70,17 +85,13 @@ def load_catalogue(code: str, settings: Settings) -> dict[str, Any] | None:
     if cache_key in _cache:
         return _cache[cache_key]
 
-    bundled = BUNDLED_LOCALES_DIR / f"{code}.json"
-    extra = settings.locales_extra_dir / f"{code}.json"
-    if not bundled.is_file() and not extra.is_file():
+    sources = _catalogue_files(settings).get(code)
+    if not sources:
         return None
 
     catalogue: dict[str, Any] = {}
-    if bundled.is_file():
-        catalogue = _read_catalogue(bundled)
-    if extra.is_file():
-        # The volume wins — that is the whole point of mounting it.
-        catalogue = merge_catalogues(catalogue, _read_catalogue(extra))
+    for path in sources:
+        catalogue = merge_catalogues(catalogue, _read_catalogue(path))
 
     _cache[cache_key] = catalogue
     return catalogue

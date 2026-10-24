@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -205,3 +206,60 @@ async def test_a_plain_failure_travels_without_a_key(client: AsyncClient) -> Non
 
     assert response.json()["error"]["code"] == ErrorCode.USERNAME_TAKEN
     assert "message_key" not in response.json()["error"]
+
+
+# --- A language code never becomes a path (AP35) --------------------------------------
+
+
+def test_a_language_code_cannot_reach_outside_the_catalogue_directories(
+    extra_dir: Path, tmp_path: Path
+) -> None:
+    """The code is a key to look up, not a path to follow.
+
+    Reported by code scanning: a user-provided value reaching a path expression. The
+    router happens to prevent the classic traversal, because a slash cannot sit inside a
+    single path segment — but that is the router's doing, not this module's. So the test
+    goes straight at the function.
+    """
+    settings = Settings(locales_extra_dir=extra_dir)
+    secret = tmp_path / "secret.json"
+    secret.write_text('{"stolen": true}', encoding="utf-8")
+
+    attempts = [
+        "../../../../../../etc/passwd",
+        f"..{os.sep}..{os.sep}{secret.with_suffix('').name}",
+        str(secret.with_suffix("")),
+        "..",
+        "...",
+        ".",
+        "",
+        "de\x00",
+        "de/../en",
+    ]
+    for attempt in attempts:
+        assert load_catalogue(attempt, settings) is None, attempt
+
+
+def test_nothing_outside_the_directories_is_ever_offered(extra_dir: Path) -> None:
+    """A file one level up must not turn into a language."""
+    (extra_dir.parent / "intruder.json").write_text('{"a": 1}', encoding="utf-8")
+
+    assert "intruder" not in available_locales(Settings(locales_extra_dir=extra_dir))
+
+
+def test_a_mounted_language_with_a_region_still_loads(extra_dir: Path) -> None:
+    """The guard is a lookup, not a pattern — so an unusual file name keeps working."""
+    (extra_dir / "pt-br.json").write_text('{"app.name": "Kehrwoche"}', encoding="utf-8")
+    settings = Settings(locales_extra_dir=extra_dir)
+
+    assert "pt-br" in available_locales(settings)
+    assert load_catalogue("pt-br", settings) == {"app.name": "Kehrwoche"}
+
+
+async def test_the_endpoint_refuses_a_code_that_looks_like_a_path(client: AsyncClient) -> None:
+    """End to end: nothing readable comes back, and nothing crashes."""
+    for attempt in ("..", "...", "de.json", "..%5C..%5Cetc%5Cpasswd"):
+        response = await client.get(f"{API_PREFIX}/locales/{attempt}")
+
+        assert response.status_code == 404, attempt
+        assert response.json()["error"]["code"] == ErrorCode.NOT_FOUND
