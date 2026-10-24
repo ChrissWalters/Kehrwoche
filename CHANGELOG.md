@@ -4,6 +4,25 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbering follows
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-10-24
+
+Security hardening. No change in behaviour, nothing to do but update.
+
+### Fixed
+
+* **A language code could name a file outside the catalogue directories.** The endpoint
+  that serves translations built a path from the requested code. Reaching another
+  directory was not possible through the route — a slash cannot sit inside a single path
+  segment — but an absolute code would have been read straight off disk, because joining
+  a path with an absolute one discards the left side. Language codes are now looked up in
+  a listing of the files that exist, so the code never becomes part of a path at all.
+  Reported by code scanning (`py/path-injection`).
+* **The continuous integration workflow now states its permissions** (`contents: read`)
+  instead of inheriting whatever the repository grants. Reported by code scanning
+  (`actions/missing-workflow-permissions`).
+
+[1.0.1]: https://github.com/ChrissWalters/Kehrwoche/releases/tag/v1.0.1
+
 ## [1.0.0] — 2026-09-03
 
 The first release. Everything below is new, so this entry describes what the software
