@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 from sqlalchemy.orm import sessionmaker
 
+from app import __version__
 from app.config import Settings
 from app.models import Chore, Notification, NotificationType, User
 from app.models.base import utcnow
@@ -26,6 +27,7 @@ from app.security import (
     certificate_paths,
 )
 from app.services.notifications import notify
+from app.services.updates import CHECK_INTERVAL_SECONDS, is_newer, refresh
 from app.services.users import finish_pending_erasures
 
 logger = logging.getLogger(__name__)
@@ -120,6 +122,30 @@ async def run_scheduler(
             raise
         except Exception:  # noqa: BLE001 — the loop must survive anything
             logger.exception("scheduler: round failed")
+        await asyncio.sleep(interval_seconds)
+
+
+async def watch_for_updates(
+    settings: Settings,
+    *,
+    interval_seconds: int = CHECK_INTERVAL_SECONDS,
+) -> None:
+    """Ask once a day whether a newer release is out.
+
+    A task of its own, and started only when the check is switched on — with it off there
+    is no code running here at all. The first question is asked at start-up rather than a
+    day later: an instance that has just been updated should not spend its first day
+    claiming to be behind.
+    """
+    while True:
+        try:
+            release = refresh(settings)
+            if release is not None and is_newer(release.version, __version__):
+                logger.info("update available: %s (running %s)", release.version, __version__)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 — the loop must survive anything
+            logger.exception("update check: round failed")
         await asyncio.sleep(interval_seconds)
 
 

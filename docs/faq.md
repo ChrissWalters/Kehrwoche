@@ -106,10 +106,17 @@ open registration to others is your decision — see `REGISTRATION_OPEN` in
 
 ## Does it phone home?
 
-No. No telemetry, no update check, no analytics, no error reporting, no fonts or scripts
-from a content delivery network. The container works on a machine with no route to the
-internet. The only outgoing connection it ever makes is to your database, if it is in
-another container.
+Not unless you ask it to. No telemetry, no analytics, no error reporting, no fonts or
+scripts from a content delivery network. Out of the box the container works on a machine
+with no route to the internet, and the only outgoing connection it makes is to your
+database, if that sits in another container.
+
+**The one thing you can switch on** is the update check: with `UPDATE_CHECK=true` the
+instance asks this project's releases page once a day whether a newer version is out, and
+says so under *More*. That request carries no data of its own — the other side learns the
+address your instance comes from and nothing else. Leave the setting alone and the
+question is never asked; there is not even a task running that could ask it. See
+[configuration.md](configuration.md#telling-you-about-a-new-version).
 
 ## How many people can it handle?
 

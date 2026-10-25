@@ -39,7 +39,8 @@ from app.routers import notifications as notifications_router
 from app.routers import shopping as shopping_router
 from app.routers import users as users_router
 from app.security import RateLimiters, ensure_certificate
-from app.tasks import run_scheduler, watch_certificate
+from app.services.updates import newer_release
+from app.tasks import run_scheduler, watch_certificate, watch_for_updates
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +52,16 @@ system_router = APIRouter(tags=["system"])
 
 class HealthResponse(BaseModel):
     status: Literal["ok"]
+
+
+class UpdateResponse(BaseModel):
+    """What this instance runs, and what newer version it knows of."""
+
+    version: str
+    #: ``None`` whenever the check is off, has not answered yet, or found nothing newer.
+    #: The three cases look the same on purpose: none of them is worth a message.
+    newer_version: str | None = None
+    release_url: str | None = None
 
 
 class MetaResponse(BaseModel):
@@ -82,6 +93,24 @@ def meta(settings: SettingsDep) -> MetaResponse:
         default_currency=DEFAULT_CURRENCY,
         insecure_transport=not settings.tls_enabled,
         registration_open=settings.registration_open,
+    )
+
+
+@system_router.get("/update", response_model=UpdateResponse, summary="Version and updates")
+def update_info(current_user: CurrentUser) -> UpdateResponse:
+    """Signed in only.
+
+    `/meta` would be the obvious home for this, and it is the wrong one: it answers
+    without a session. "This instance is out of date" is not something to hand to
+    everyone who can reach the port.
+
+    Reads what the scheduler remembered; never asks anyone anything itself.
+    """
+    release = newer_release()
+    return UpdateResponse(
+        version=__version__,
+        newer_version=release.version if release else None,
+        release_url=release.url or None if release else None,
     )
 
 
@@ -209,6 +238,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     tasks = [asyncio.create_task(run_scheduler(get_session_factory()))]
     if settings.tls_mode is TlsMode.CUSTOM:
         tasks.append(asyncio.create_task(watch_certificate(settings)))
+    # No task unless asked for: with the check off, nothing here can reach the network.
+    if settings.update_check:
+        tasks.append(asyncio.create_task(watch_for_updates(settings)))
     try:
         yield
     finally:

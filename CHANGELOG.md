@@ -4,6 +4,23 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the numbering follows
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — unreleased
+
+### Added
+
+* **"About this instance" under *More***, with the version that is running. Until now
+  that was only visible in the logs.
+* **An optional update check.** With `UPDATE_CHECK=true` the instance asks this project's
+  releases page once a day whether a newer version is out, and everybody signed in sees a
+  line about it. **Off by default** — without the setting there is not even a task running
+  that could reach the network, and the request carries no data about the household. What
+  it does and does not send is described in
+  [docs/configuration.md](docs/configuration.md#telling-you-about-a-new-version).
+
+  The daily question runs beside the application, never while somebody waits for a
+  screen, and the answer is only ever shown to people who are signed in: `/meta` answers
+  without a session, and "this instance is out of date" does not belong there.
+
 ## [1.0.1] — 2026-10-24
 
 Security hardening. No change in behaviour, nothing to do but update.

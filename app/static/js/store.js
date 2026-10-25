@@ -29,6 +29,8 @@ export const store = reactive({
   insecureTransport: false,
   /** False on a closed instance: the sign-up form is hidden instead of failing. */
   registrationOpen: true,
+  /** What this instance runs, from /meta — so "More" can say it without waiting. */
+  version: "",
 });
 
 if (typeof navigator !== "undefined") {
@@ -47,6 +49,7 @@ async function applyLocale() {
   setAvailableLocales(available);
   store.insecureTransport = meta?.insecure_transport === true;
   store.registrationOpen = meta?.registration_open !== false;
+  store.version = meta?.version ?? "";
 
   // The profile wins for a signed-in person: it is the setting they can actually see
   // and change. Only without a session does the device copy decide.

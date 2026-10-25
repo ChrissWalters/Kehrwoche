@@ -67,6 +67,8 @@ export const MoreView = {
       removing: null,
       /** True while the join code replacement is being confirmed. */
       regenerating: false,
+      /** What this instance runs, and a newer version if one is known. */
+      about: null,
       /** Open household form, or null. */
       editing: null,
       /** True while the departure is being confirmed. */
@@ -205,7 +207,13 @@ export const MoreView = {
       }
     }
 
+    async function loadAbout() {
+      // A failure here is not worth a word: the section simply shows no version.
+      state.about = await api.get("/update").catch(() => null);
+    }
+
     onMounted(loadBalance);
+    onMounted(loadAbout);
 
     return {
       state,
@@ -347,6 +355,40 @@ export const MoreView = {
               block: true,
               onClick: () => (state.regenerating = true),
             })
+          : null,
+      ]),
+
+      // Which version is running — nowhere else to see it without reading the logs.
+      // The hint about a newer one only appears when the operator switched the check on
+      // and there actually is one; all other cases show nothing.
+      h("section", { class: "card stack" }, [
+        h("h2", t("about.title")),
+        // `/meta` has already answered by the time this view opens, so the version is
+        // there at once; `/update` only adds whether a newer one is out.
+        h(
+          "p",
+          { class: "muted small" },
+          t("about.version", { version: state.about?.version || store.version || "—" }),
+        ),
+        state.about?.newer_version
+          ? h("p", { class: "tag tag--mine" }, t("about.newer", { version: state.about.newer_version }))
+          : null,
+        // Only ever the address the server handed over. Nothing external is hard-coded
+        // here, and the page never fetches it — somebody has to click.
+        state.about?.release_url
+          ? h(
+              "a",
+              {
+                class: "link-row",
+                href: state.about.release_url,
+                target: "_blank",
+                rel: "noreferrer noopener",
+              },
+              [
+                h("span", t("about.what_changed")),
+                h("span", { "aria-hidden": "true" }, "›"),
+              ],
+            )
           : null,
       ]),
 

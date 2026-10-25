@@ -491,5 +491,9 @@
   "chores.field.due_at": "Termin",
   "chores.more_actions": "Weitere Aktionen",
   "household.field.takeover_keeps_turn": "Übernehmen zählt nicht als Turnus",
-  "household.takeover_hint": "Wer eine Aufgabe für jemand anderen erledigt, schiebt die Reihenfolge nicht weiter — die zuständige Person bleibt dran. Termin und Punkte laufen normal."
+  "household.takeover_hint": "Wer eine Aufgabe für jemand anderen erledigt, schiebt die Reihenfolge nicht weiter — die zuständige Person bleibt dran. Termin und Punkte laufen normal.",
+  "about.title": "Über diese Instanz",
+  "about.version": "Kehrwoche {version}",
+  "about.newer": "Version {version} ist verfügbar",
+  "about.what_changed": "Was sich geändert hat"
 }

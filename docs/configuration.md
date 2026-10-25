@@ -25,6 +25,8 @@ readable message, rather than being silently ignored.
 | `EMAIL_VALIDATION` | `false` | Whether email addresses have to look like email addresses. |
 | `LOCALES_EXTRA_DIR` | `/app/locales-extra` | Optional folder with additional or overriding language files. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error`. |
+| `UPDATE_CHECK` | `false` | Whether the instance asks once a day if a newer release is out. Off means it contacts nothing — see below. |
+| `UPDATE_CHECK_URL` | the releases of this project | Where to ask, if the check is on. |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Which peers may set the client address through `X-Forwarded-For`. Read by the application server, not by Kehrwoche itself — see below. |
 
 ## TLS modes
@@ -77,6 +79,31 @@ shape shown in [reverse-proxy.md](reverse-proxy.md). If the port is published as
 name the proxy's address instead of trusting everyone.
 
 Without a proxy this does not apply: leave it alone.
+
+## Telling you about a new version
+
+**Off by default, and that is the point.** Without `UPDATE_CHECK` the instance contacts
+nothing, ever. There is not even a task running that could.
+
+```yaml
+    environment:
+      UPDATE_CHECK: "true"
+```
+
+Switched on, one thing changes: once a day the instance asks this project's releases page
+whether a newer version is out. If there is one, everybody signed in sees a line about it
+under *More*. If there is not — or the question could not be asked — nothing appears.
+
+**What is sent: nothing.** The request carries no data of its own. The other side learns
+the address your instance comes from and that the question came from Kehrwoche, the way
+any website learns that much from any visitor. Nothing about your household, the people in
+it or what they do is part of the question, because none of it is needed to ask it.
+
+The address is configurable with `UPDATE_CHECK_URL`. Kehrwoche is AGPL-3.0 and forks are
+expected; a fork should point at its own releases rather than at this repository.
+
+The check never happens while someone is waiting for a screen: the daily question runs
+beside the application, and the view only reads what was last heard.
 
 ## Registration
 
