@@ -531,9 +531,16 @@ a.btn {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* Forms read better in a column — centred, not stuck to the left edge. */
+  /*
+   * Forms read better in a column — centred, not stuck to the left edge.
+   *
+   * Only the page column, never a card: `.stack` is also used inside cards for the gap
+   * between their rows, and an auto inline margin takes the stretch away from a grid
+   * item. A card with little in it would shrink to its text and sit centred between its
+   * full-width neighbours.
+   */
   .auth,
-  .stack {
+  .stack:not(.card) {
     max-width: 34rem;
     margin-inline: auto;
   }
