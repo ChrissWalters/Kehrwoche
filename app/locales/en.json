@@ -491,5 +491,9 @@
   "chores.field.due_at": "due date",
   "chores.more_actions": "More actions",
   "household.field.takeover_keeps_turn": "Taking over does not count as a turn",
-  "household.takeover_hint": "Doing a chore for somebody else does not hand the turn on — whoever was on duty stays on duty. The due date and the points are unaffected."
+  "household.takeover_hint": "Doing a chore for somebody else does not hand the turn on — whoever was on duty stays on duty. The due date and the points are unaffected.",
+  "about.title": "About this instance",
+  "about.version": "Kehrwoche {version}",
+  "about.newer": "Version {version} is available",
+  "about.what_changed": "What has changed"
 }

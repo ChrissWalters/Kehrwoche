@@ -74,6 +74,10 @@ services:
       # Leave open until everybody has signed up, then set it to false and restart.
       # New people then get an account with `kehrwoche-admin user reset-password`.
       REGISTRATION_OPEN: "true"
+      # Ask once a day whether a newer version of Kehrwoche is out, and say so under
+      # "More". Off means the instance contacts nothing at all. The question carries no
+      # data about your household — see docs/configuration.md.
+      # UPDATE_CHECK: "true"
       # Email addresses are a login aid in version 1 and nothing is ever sent, so the
       # format is not checked by default — "alex@wg" is a perfectly good name in a flat
       # share. Turn this on for an instance open to more than your household.

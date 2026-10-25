@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     #: Optional volume with additional or overriding language files.
     locales_extra_dir: Path = Path("/app/locales-extra")
     log_level: LogLevel = LogLevel.INFO
+    #: Off by default, and that is the promise: with this unset the instance never
+    #: contacts anything. Switched on, a scheduler task asks once a day whether a newer
+    #: release is out. Nothing about the household is sent — see `app/services/updates.py`.
+    update_check: bool = False
+    #: Where to ask. Configurable because the AGPL invites forks, and a fork should point
+    #: at its own releases rather than at this repository.
+    update_check_url: str = "https://api.github.com/repos/ChrissWalters/Kehrwoche/releases/latest"
 
     @model_validator(mode="after")
     def _apply_dependent_defaults(self) -> Settings:
