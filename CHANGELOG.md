@@ -21,6 +21,21 @@ All notable changes to this project are recorded here. The format follows
   screen, and the answer is only ever shown to people who are signed in: `/meta` answers
   without a session, and "this instance is out of date" does not belong there.
 
+### Fixed
+
+* **A card with little in it shrank and drifted to the middle of the desktop layout.**
+  The page column and the gap between the rows of a card share one class, and above
+  900 px that class centres what it is on. An automatic inline margin takes the stretch
+  away from a grid item, so a short card sat narrow and centred between full-width
+  neighbours. Only the page column is centred now. Ten cards across the shared expenses,
+  the profile and *More* were affected; they looked right only because their text was
+  long enough to reach the full width anyway.
+* **A first start on SQLite claimed to be using an external database.** There is nothing
+  to copy on a first start — connecting to SQLite creates the file — but skipping the
+  copy put it in the same branch as a database we do not own, and the log asked for a
+  dump of a server that is not there. The copy is still skipped; the wrong advice is
+  gone.
+
 ## [1.0.1] — 2026-10-24
 
 Security hardening. No change in behaviour, nothing to do but update.
