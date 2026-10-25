@@ -264,12 +264,17 @@ def prepare(settings: Settings) -> None:
 
     current, head = move
     copy: Path | None = None
-    # A first start has nothing to protect: connecting to SQLite creates the file, so
-    # without this the volume would collect a copy of an empty database.
-    if is_sqlite(settings.database_url) and current is not None:
-        copy = safety_copy(settings, current, head)
-        if copy is not None:
-            logger.info("Migration %s -> %s is due; copied the database to %s", current, head, copy)
+    if is_sqlite(settings.database_url):
+        # A first start has nothing to protect: connecting to SQLite creates the file, so
+        # without this the volume would collect a copy of an empty database. It is still
+        # our own database — the warning below is about somebody else's server, and
+        # telling a fresh SQLite instance to go and make a dump would be nonsense.
+        if current is not None:
+            copy = safety_copy(settings, current, head)
+            if copy is not None:
+                logger.info(
+                    "Migration %s -> %s is due; copied the database to %s", current, head, copy
+                )
     else:
         _warn_about_external_database(settings, current, head)
 

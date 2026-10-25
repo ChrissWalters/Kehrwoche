@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import sqlite3
 from pathlib import Path
@@ -330,6 +331,23 @@ def test_a_first_start_does_not_copy_an_empty_database(tmp_path: Path) -> None:
     prepare(settings)
 
     assert not (tmp_path / "backups").exists()
+
+
+def test_a_first_start_on_sqlite_is_not_called_an_external_database(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Skipping the copy is right; blaming it on somebody else's server is not.
+
+    The first start takes no copy, which used to put it in the same branch as a database
+    we do not own — and so it was told to go and make a dump of a server that is not
+    there.
+    """
+    settings = settings_for(tmp_path)
+
+    with caplog.at_level(logging.WARNING, logger="app.startup"):
+        prepare(settings)
+
+    assert "external database" not in caplog.text
 
 
 def test_a_real_migration_is_copied_first(tmp_path: Path) -> None:
